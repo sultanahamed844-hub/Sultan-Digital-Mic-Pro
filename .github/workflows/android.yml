@@ -1,53 +1,5 @@
-
-name: Build Sultan Digital Mic Pro APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Find and extract ZIP
-        run: |
-          ZIP_FILE=$(find . -maxdepth 3 -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "Project ZIP not found"
-            exit 1
-          fi
-          echo "Found: $ZIP_FILE"
-          mkdir buildsrc
-          unzip -q "$ZIP_FILE" -d buildsrc
-
-      - name: Build APK
-        working-directory: buildsrc
-        run: gradle assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Sultan-Digital-Mic-Pro-APK
-          path: buildsrc/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+- name: Setup Android SDK
+  uses: android-actions/setup-android@v4
+  with:
+    accept-android-sdk-licenses: true
+    log-accepted-android-sdk-licenses: false
